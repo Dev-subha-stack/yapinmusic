@@ -1608,18 +1608,21 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
       var identity = el('div', 'profile-preview-identity');
       var avatarWrap = el('div', 'profile-preview-avatar');
       avatarWrap.dataset.avatarShape = safeProfileChoice(profile.avatar_shape, ['circle', 'rounded', 'square'], 'rounded');
+      // Keep the photo clipped to the selected shape while the outer frame remains free to overflow.
+      var avatarPhoto = el('div', 'profile-preview-photo');
       var avatarImage = el('img');
       avatarImage.alt = 'Profile picture preview';
       avatarImage.hidden = !profile.avatar_url;
       if (profile.avatar_url) avatarImage.src = profile.avatar_url;
-      var avatarFallback = el('span', null, initials(profile.username || accountState.user.name));
+      var avatarFallback = el('span', 'profile-avatar-fallback', initials(profile.username || accountState.user.name));
       avatarFallback.hidden = Boolean(profile.avatar_url);
       avatarImage.onerror = function () {
         avatarImage.hidden = true;
         avatarFallback.hidden = false;
       };
-      avatarWrap.appendChild(avatarImage);
-      avatarWrap.appendChild(avatarFallback);
+      avatarPhoto.appendChild(avatarImage);
+      avatarPhoto.appendChild(avatarFallback);
+      avatarWrap.appendChild(avatarPhoto);
       appendProfileDecoration(avatarWrap, profile);
       var avatarPicker = el('input', 'profile-file-input');
       avatarPicker.type = 'file';
@@ -1805,17 +1808,19 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
       function updateLiveHeaderAvatar(source) {
         if (!triggerAvatar) return;
         triggerAvatar.replaceChildren();
+        var photo = el('span', 'profile-trigger-photo');
         if (source) {
           var headerImage = el('img');
           headerImage.src = source;
           headerImage.alt = '';
           headerImage.onerror = function () {
-            showAvatarFallback(triggerAvatar, headerImage, usernameField.input.value);
+            showAvatarFallback(photo, headerImage, usernameField.input.value);
           };
-          triggerAvatar.appendChild(headerImage);
+          photo.appendChild(headerImage);
         } else {
-          showAvatarFallback(triggerAvatar, null, usernameField.input.value);
+          showAvatarFallback(photo, null, usernameField.input.value);
         }
+        triggerAvatar.appendChild(photo);
         // Keep the equipped frame visible while the profile photo is being edited.
         appendProfileDecoration(triggerAvatar, accountState.profile);
       }
@@ -2141,18 +2146,21 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
       var identity = el('div', 'public-player-identity');
       var avatar = el('div', 'public-player-avatar');
       avatar.dataset.avatarShape = safeProfileChoice(profile.avatar_shape, ['circle', 'rounded', 'square'], 'rounded');
+      // The photo viewport clips the image; the outer avatar holds the frame artwork.
+      var avatarPhoto = el('span', 'public-player-photo');
       if (profile.avatar_url) {
         var avatarImage = el('img');
         avatarImage.src = profile.avatar_url;
         avatarImage.alt = '';
         avatarImage.loading = 'lazy';
         avatarImage.onerror = function () {
-          showAvatarFallback(avatar, avatarImage, profile.username);
+          showAvatarFallback(avatarPhoto, avatarImage, profile.username);
         };
-        avatar.appendChild(avatarImage);
+        avatarPhoto.appendChild(avatarImage);
       } else {
-        showAvatarFallback(avatar, null, profile.username);
+        showAvatarFallback(avatarPhoto, null, profile.username);
       }
+      avatar.appendChild(avatarPhoto);
       appendProfileDecoration(avatar, profile);
       identity.appendChild(avatar);
 
