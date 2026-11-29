@@ -628,3 +628,97 @@
   font-weight: 850;
   font-size: .95rem;
 }
+
+
+/* ===== Avatar decoration alignment fixes =====
+   Keep transparent frame artwork separate from the photo's circular shadow.
+   The team layout has larger Owner avatars, so its frame must grow with them. */
+.profile-decoration-overlay {
+  box-shadow: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  max-width: none !important;
+  pointer-events: none !important;
+}
+
+.member-avatar-frame {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  min-width: 56px;
+  min-height: 56px;
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.member-avatar-frame > img:not(.profile-decoration-overlay) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.member-avatar-frame > img.profile-decoration-overlay {
+  position: absolute !important;
+  inset: -15% !important;
+  width: 130% !important;
+  height: 130% !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  z-index: 4 !important;
+  pointer-events: none !important;
+}
+
+.tier.owner .member-avatar-frame {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  min-width: 88px;
+  min-height: 88px;
+}
+
+.tier.owner .member-avatar-frame > img:not(.profile-decoration-overlay) {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.tier.owner .member-avatar-frame > img.profile-decoration-overlay {
+  inset: -15% !important;
+  width: 130% !important;
+  height: 130% !important;
+  max-width: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep the small account avatar and public profile avatar square at every size. */
+.profile-trigger-avatar {
+  position: relative;
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  isolation: isolate;
+}
+
+.profile-trigger-avatar > img:not(.profile-decoration-overlay),
+.public-player-avatar > img:not(.profile-decoration-overlay),
+.profile-preview-avatar > img:not(.profile-decoration-overlay) {
+  display: block;
+  max-width: none;
+  object-fit: cover;
+}
+
+.profile-trigger-avatar > img.profile-decoration-overlay,
+.public-player-avatar > img.profile-decoration-overlay,
+.profile-preview-avatar > img.profile-decoration-overlay {
+  box-shadow: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+}
