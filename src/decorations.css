@@ -787,3 +787,70 @@
   box-shadow: none !important;
   pointer-events: none !important;
 }
+
+
+/* ===== Profile photo masks stay independent from overflowing decoration art =====
+   Decorations must overflow the avatar frame, but the underlying photo must never
+   escape its selected circle/rounded/square crop. */
+.profile-preview-photo,
+.public-player-photo {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--surface-alt, var(--hover));
+}
+
+.profile-preview-photo > img,
+.public-player-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.profile-preview-photo > .profile-avatar-fallback,
+.public-player-photo > .profile-avatar-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Keep long player names and stats inside the public profile card. */
+.public-player-content,
+.public-player-identity,
+.public-player-name-block,
+.public-player-stats,
+.public-player-stat {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.public-player-identity {
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.public-player-name-block {
+  flex: 1 1 180px;
+}
+
+.public-player-name-block h2,
+.public-player-rank {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
