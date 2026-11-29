@@ -1439,18 +1439,23 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
       if (!triggerAvatar || !profileTrigger) return;
       triggerAvatar.innerHTML = '';
       var profile = accountState.profile;
+
+      // Keep the photo in a clipped circular viewport. The decoration frame is
+      // appended to the outer avatar so it can extend beyond the photo safely.
+      var photo = el('span', 'profile-trigger-photo');
       if (profile && profile.avatar_url) {
         var image = el('img', null);
         image.src = profile.avatar_url;
         image.alt = '';
         image.loading = 'lazy';
         image.onerror = function () {
-          showAvatarFallback(triggerAvatar, image, profile.username);
+          showAvatarFallback(photo, image, profile.username);
         };
-        triggerAvatar.appendChild(image);
+        photo.appendChild(image);
       } else {
-        showAvatarFallback(triggerAvatar, null, profile ? profile.username : (accountState.user ? accountState.user.name : 'Y'));
+        showAvatarFallback(photo, null, profile ? profile.username : (accountState.user ? accountState.user.name : 'Y'));
       }
+      triggerAvatar.appendChild(photo);
       appendProfileDecoration(triggerAvatar, profile);
       profileTrigger.title = accountState.user
         ? 'Open ' + ((profile && profile.username) || accountState.user.name || 'your') + ' profile'
