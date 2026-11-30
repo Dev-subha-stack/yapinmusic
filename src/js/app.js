@@ -5,7 +5,7 @@ import { storage as ls } from '../services/storage.js';
 import {
   getAccountState, subscribeAccount, signUp, signIn, signOut, saveUsername, saveProfileDetails,
   getLeaderboard, getPublicProfile, getPlayerLeaderboardEntry, wearCommunityDecoration, rankFor, submitScore, isLeaderboardConfigured,
-  getDailyTasks, claimDailyReward, startYapinLogin, completeYapinLogin
+  getDailyTasks, claimDailyReward, startYapinLogin, completeYapinLogin, signInWithGoogle
 } from '../services/leaderboard.js';
 import { compressMediaFile, formatMediaBytes } from '../mediaCompressor.js';
 import { key, bandKey, sortLetter, lookup } from '../lib/normalize.js';
@@ -1490,7 +1490,7 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
       }
 
       if (!accountState.user) {
-        profileBox.appendChild(el('p', 'lb-muted', 'Sign in with Yapin or use your email and password. You can keep playing as a guest without an account.'));
+        profileBox.appendChild(el('p', 'lb-muted', 'Sign in with Yapin, Google, or your email and password. You can keep playing as a guest without an account.'));
         var yapinLogin = el('button', 'btn yapin-login-button');
         yapinLogin.type = 'button';
         var yapinLogo = el('img', 'yapin-login-logo');
@@ -1522,6 +1522,27 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
           }
         });
         profileBox.appendChild(yapinLogin);
+
+        var googleLogin = el('button', 'btn yapin-login-button google-login-button');
+        googleLogin.type = 'button';
+        var googleLogo = el('span', 'google-login-logo');
+        googleLogo.setAttribute('aria-hidden', 'true');
+        googleLogo.innerHTML = '<svg viewBox="0 0 48 48" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.8 6.1-14.7z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.5 16 44 24 44z"/><path fill="#FBBC05" d="M12.6 27.7c-.4-1.2-.7-2.4-.7-3.7s.2-2.5.7-3.7v-5.2H5.8C4.4 18 3.5 20.9 3.5 24s.9 6 2.3 8.9z"/><path fill="#EA4335" d="M24 11.5c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.5 29.5 3.5 24 3.5c-8 0-14.8 4.5-18.2 11.1l6.8 5.2c1.6-4.8 6.1-8.3 11.4-8.3z"/></svg>';
+        var googleLoginLabel = el('span', null, 'Continue with Google');
+        googleLogin.appendChild(googleLogo);
+        googleLogin.appendChild(googleLoginLabel);
+        googleLogin.addEventListener('click', async function () {
+          googleLogin.disabled = true;
+          googleLoginLabel.textContent = 'Opening Google…';
+          try {
+            await signInWithGoogle();
+          } catch (error) {
+            toast(error.message || 'Could not start Google sign-in.');
+            googleLogin.disabled = false;
+            googleLoginLabel.textContent = 'Continue with Google';
+          }
+        });
+        profileBox.appendChild(googleLogin);
         profileBox.appendChild(el('div', 'yapin-login-divider', 'OR CONTINUE WITH EMAIL'));
         var switcher = el('div', 'lb-auth-switch');
         var createButton = el('button', 'btn', 'Create account');
