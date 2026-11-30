@@ -83,7 +83,7 @@ Ranks are based on total points: Rookie Listener (0), Bronze Listener (300), Sil
 - Project: `yapinmusic`
 - Region: `aws-ap-southeast-1` (Singapore)
 - Database: `yapinmusic`
-- Authentication: Neon Managed Better Auth (email/password)
+- Authentication: Neon Managed Better Auth (email/password and Google OAuth)
 - Schema migration: `neon/migrations/20261127000000_leaderboard.sql`
 
 The Neon database stores public player names and daily scores. User identity and sessions are managed by Neon Auth. The database connection string is server-only and is used by Vercel API routes, never shipped to browser code.
@@ -111,6 +111,19 @@ For local development, copy `.env.example` to `.env.local` and fill in `DATABASE
 Players can optionally link a Yapin account from **Profile → Yapin verification**. Yapin Music requests only the `identify` scope and shows the verified badge on the player's public profile and leaderboard after Yapin confirms the identity. Linking does not replace the existing Neon Auth account.
 
 The OAuth callback must be registered with Yapin as `https://yapinmusic.vercel.app/`. The implementation uses Authorization Code with S256 PKCE and a short-lived, single-use server-side state record. Yapin access tokens are used only to retrieve the identity and are not stored. The database migration is `neon/migrations/20261128000000_yapin_login.sql`.
+
+## Google sign-in
+
+Players can also sign in with Google from **Profile → Continue with Google**. Google OAuth is handled by the same Neon Managed Auth account system as email/password, so the API, profile, and leaderboard continue to use the same Neon user identity. The existing email/password and Yapin sign-in options remain available.
+
+The Neon main branch already has Google listed as a shared development provider and `https://yapinmusic.vercel.app` as a trusted redirect origin. Neon shared Google credentials are for development; configure your own Google OAuth web client before relying on this in production:
+
+1. Create an OAuth 2.0 Client ID for a Web application in Google Cloud Console.
+2. Add this Authorized redirect URI in Google Cloud: `https://ep-young-hall-bioicxq1.neonauth.c-5.ap-southeast-1.aws.neon.tech/yapinmusic/auth/callback/google`.
+3. Replace the shared Google provider credentials with your Google Client ID and Client Secret in the Neon Auth OAuth provider settings for the `yapinmusic` main branch. Keep the Client Secret in Neon Auth; do not commit it or put it in a `VITE_` variable.
+
+The app redirects back to `https://yapinmusic.vercel.app/#profile` after Google sign-in. Neon Auth's Google callback is separate from this app landing URL.
+
 
 ## Development notes
 
