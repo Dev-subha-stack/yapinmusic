@@ -269,6 +269,9 @@ export async function saveProfileDetails({
   cardStyle = currentProfile?.card_style || 'classic',
   avatarShape = currentProfile?.avatar_shape || 'rounded',
   profileEffect = currentProfile?.profile_effect || 'none',
+  nameStyle = currentProfile?.name_style || 'display',
+  bannerPosition = currentProfile?.banner_position || 'center',
+  cardLayout = currentProfile?.card_layout || 'standard',
   avatarData = null,
   bannerData = null
 }) {
@@ -285,7 +288,10 @@ export async function saveProfileDetails({
     accentColor,
     cardStyle,
     avatarShape,
-    profileEffect
+    profileEffect,
+    nameStyle,
+    bannerPosition,
+    cardLayout
   };
   if (avatarData) payload.avatarData = avatarData;
   if (bannerData) payload.bannerData = bannerData;
