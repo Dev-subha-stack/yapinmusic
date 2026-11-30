@@ -30,6 +30,9 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
   function setProfileAppearance(node, profile) {
     node.dataset.cardStyle = safeProfileChoice(profile.card_style, ['classic', 'sunset', 'ocean', 'aurora', 'midnight'], 'classic');
     node.dataset.profileEffect = safeProfileChoice(profile.profile_effect, ['none', 'glow', 'shimmer'], 'none');
+    node.dataset.nameStyle = safeProfileChoice(profile.name_style, ['display', 'sans', 'serif', 'mono'], 'display');
+    node.dataset.bannerPosition = safeProfileChoice(profile.banner_position, ['center', 'top', 'bottom'], 'center');
+    node.dataset.cardLayout = safeProfileChoice(profile.card_layout, ['standard', 'compact', 'spacious'], 'standard');
     node.style.setProperty('--profile-accent', safeProfileColor(profile.accent_color));
   }
 
@@ -1776,9 +1779,21 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
       var effectField = selectField('Profile effect', [
         ['none', 'None'], ['glow', 'Glow'], ['shimmer', 'Shimmer']
       ], safeProfileChoice(profile.profile_effect, ['none', 'glow', 'shimmer'], 'none'));
+      var nameStyleField = selectField('Name typography', [
+        ['display', 'Display'], ['sans', 'Clean sans'], ['serif', 'Serif'], ['mono', 'Monospace']
+      ], safeProfileChoice(profile.name_style, ['display', 'sans', 'serif', 'mono'], 'display'));
+      var bannerPositionField = selectField('Banner crop', [
+        ['center', 'Centre'], ['top', 'Top'], ['bottom', 'Bottom']
+      ], safeProfileChoice(profile.banner_position, ['center', 'top', 'bottom'], 'center'));
+      var cardLayoutField = selectField('Card density', [
+        ['standard', 'Standard'], ['compact', 'Compact'], ['spacious', 'Spacious']
+      ], safeProfileChoice(profile.card_layout, ['standard', 'compact', 'spacious'], 'standard'));
       appearanceFields.appendChild(cardStyleField.label);
       appearanceFields.appendChild(avatarShapeField.label);
       appearanceFields.appendChild(effectField.label);
+      appearanceFields.appendChild(nameStyleField.label);
+      appearanceFields.appendChild(bannerPositionField.label);
+      appearanceFields.appendChild(cardLayoutField.label);
       editor.appendChild(appearanceFields);
 
       var compressionBox = el('div', 'profile-compression-status');
@@ -1853,7 +1868,10 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
         setProfileAppearance(preview, {
           accent_color: accentInput.value,
           card_style: cardStyleField.input.value,
-          profile_effect: effectField.input.value
+          profile_effect: effectField.input.value,
+          name_style: nameStyleField.input.value,
+          banner_position: bannerPositionField.input.value,
+          card_layout: cardLayoutField.input.value
         });
         avatarWrap.dataset.avatarShape = avatarShapeField.input.value;
         var avatarUrl = avatarPreviewSource;
@@ -1961,6 +1979,9 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
       cardStyleField.input.addEventListener('change', updatePreview);
       avatarShapeField.input.addEventListener('change', updatePreview);
       effectField.input.addEventListener('change', updatePreview);
+      nameStyleField.input.addEventListener('change', updatePreview);
+      bannerPositionField.input.addEventListener('change', updatePreview);
+      cardLayoutField.input.addEventListener('change', updatePreview);
       updatePreview();
 
       var saveMessage = el('p', 'lb-message');
@@ -1992,6 +2013,9 @@ import { getBuiltInDecorationImage } from '../lib/built-in-decorations.js';
             cardStyle: cardStyleField.input.value,
             avatarShape: avatarShapeField.input.value,
             profileEffect: effectField.input.value,
+            nameStyle: nameStyleField.input.value,
+            bannerPosition: bannerPositionField.input.value,
+            cardLayout: cardLayoutField.input.value,
             avatarData: avatarData,
             bannerData: bannerData
           });
