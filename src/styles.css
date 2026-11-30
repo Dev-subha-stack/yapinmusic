@@ -1852,7 +1852,26 @@ body.player-profile-open { overflow:hidden; }
 .yapin-login-logo[hidden] { display: none; }
 
  
-/* ===== Player profile customisation ===== */
+.google-login-button {
+  border-color: var(--line);
+}
+.google-login-button:hover {
+  border-color: #4285F4;
+}
+.google-login-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+}
+.google-login-logo svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+
+ /* ===== Player profile customisation ===== */
 .profile-preview,
 .public-player-card {
   --profile-accent: #FF6B35;
