@@ -244,6 +244,23 @@ export async function signIn({ email, password }) {
   return currentUser;
 }
 
+export async function signInWithGoogle() {
+  if (!authClient) throw new Error('Neon Auth is not configured on this site yet.');
+  if (currentSession && currentSession.provider === 'yapin') {
+    await clearYapinSession();
+    currentSession = null;
+    currentUser = null;
+    currentProfile = null;
+  }
+
+  const result = await authClient.signIn.social({
+    provider: 'google',
+    callbackURL: window.location.origin + '/#profile'
+  });
+  if (result && result.error) throw result.error;
+  return result;
+}
+
 export async function saveProfileDetails({
   username,
   bio = '',
