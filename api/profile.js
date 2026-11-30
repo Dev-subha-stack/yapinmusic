@@ -42,6 +42,7 @@ async function readProfile(pool, userId) {
               p.active_decoration_id, p.active_preset_decoration, d.name as active_decoration_name, d.image_data as active_decoration_image,
             exists (select 1 from public.player_decorations ad where ad.creator_id = p.user_id and ad.status = 'approved') as artist_badge, p.tagline, p.avatar_url, p.banner_url,
             p.accent_color, p.card_style, p.avatar_shape, p.profile_effect,
+            p.name_style, p.banner_position, p.card_layout,
             p.yapin_username,
             coalesce(l.total_points, 0)::integer as total_points,
             coalesce(l.wins, 0)::integer as wins,
@@ -83,11 +84,17 @@ export default async function handler(req, res) {
     const hasCardStyle = Object.prototype.hasOwnProperty.call(body, 'cardStyle');
     const hasAvatarShape = Object.prototype.hasOwnProperty.call(body, 'avatarShape');
     const hasProfileEffect = Object.prototype.hasOwnProperty.call(body, 'profileEffect');
+    const hasNameStyle = Object.prototype.hasOwnProperty.call(body, 'nameStyle');
+    const hasBannerPosition = Object.prototype.hasOwnProperty.call(body, 'bannerPosition');
+    const hasCardLayout = Object.prototype.hasOwnProperty.call(body, 'cardLayout');
     const tagline = hasTagline ? validTagline(body.tagline) : null;
     const accentColor = hasAccentColor ? validAccentColor(body.accentColor) : null;
     const cardStyle = hasCardStyle ? validChoice(body.cardStyle, ['classic', 'sunset', 'ocean', 'aurora', 'midnight']) : null;
     const avatarShape = hasAvatarShape ? validChoice(body.avatarShape, ['circle', 'rounded', 'square']) : null;
     const profileEffect = hasProfileEffect ? validChoice(body.profileEffect, ['none', 'glow', 'shimmer']) : null;
+    const nameStyle = hasNameStyle ? validChoice(body.nameStyle, ['display', 'sans', 'serif', 'mono']) : null;
+    const bannerPosition = hasBannerPosition ? validChoice(body.bannerPosition, ['center', 'top', 'bottom']) : null;
+    const cardLayout = hasCardLayout ? validChoice(body.cardLayout, ['standard', 'compact', 'spacious']) : null;
     const hasAvatar = Object.prototype.hasOwnProperty.call(body, 'avatarData');
     const hasBanner = Object.prototype.hasOwnProperty.call(body, 'bannerData');
     const avatarData = hasAvatar ? validImageData(body.avatarData, 1400000) : null;
@@ -98,15 +105,20 @@ export default async function handler(req, res) {
     if (hasCardStyle && cardStyle == null) return res.status(400).json({ error: 'Choose one of the available profile themes.' });
     if (hasAvatarShape && avatarShape == null) return res.status(400).json({ error: 'Choose one of the available avatar shapes.' });
     if (hasProfileEffect && profileEffect == null) return res.status(400).json({ error: 'Choose one of the available profile effects.' });
+    if (hasNameStyle && nameStyle == null) return res.status(400).json({ error: 'Choose a valid player-name style.' });
+    if (hasBannerPosition && bannerPosition == null) return res.status(400).json({ error: 'Choose a valid banner crop position.' });
+    if (hasCardLayout && cardLayout == null) return res.status(400).json({ error: 'Choose a valid profile card density.' });
     if (hasAvatar && body.avatarData && !avatarData) return res.status(400).json({ error: 'The profile photo could not be processed. Choose a JPG, PNG, WebP or GIF image and try again.' });
     if (hasBanner && body.bannerData && !bannerData) return res.status(400).json({ error: 'The banner could not be processed. Choose a JPG, PNG, WebP or GIF image and try again.' });
 
     await pool.query(
       `insert into public.player_profiles
-         (user_id, username, bio, avatar_url, banner_url, tagline, accent_color, card_style, avatar_shape, profile_effect)
+         (user_id, username, bio, avatar_url, banner_url, tagline, accent_color, card_style, avatar_shape, profile_effect,
+          name_style, banner_position, card_layout)
        values
          ($1, $2, $3, $4, $5, coalesce($6, ''), coalesce($7, '#FF6B35'),
-          coalesce($8, 'classic'), coalesce($9, 'rounded'), coalesce($10, 'none'))
+          coalesce($8, 'classic'), coalesce($9, 'rounded'), coalesce($10, 'none'),
+          coalesce($11, 'display'), coalesce($12, 'center'), coalesce($13, 'standard'))
        on conflict (user_id) do update
          set username = excluded.username,
              bio = excluded.bio,
@@ -117,8 +129,11 @@ export default async function handler(req, res) {
              card_style = coalesce($8, public.player_profiles.card_style),
              avatar_shape = coalesce($9, public.player_profiles.avatar_shape),
              profile_effect = coalesce($10, public.player_profiles.profile_effect),
+             name_style = coalesce($11, public.player_profiles.name_style),
+             banner_position = coalesce($12, public.player_profiles.banner_position),
+             card_layout = coalesce($13, public.player_profiles.card_layout),
              updated_at = now()`,
-      [userId, username, bio, avatarData, bannerData, tagline, accentColor, cardStyle, avatarShape, profileEffect]
+      [userId, username, bio, avatarData, bannerData, tagline, accentColor, cardStyle, avatarShape, profileEffect, nameStyle, bannerPosition, cardLayout]
     );
     return res.status(200).json({ profile: await readProfile(pool, userId) });
   } catch (error) {
