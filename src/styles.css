@@ -2203,3 +2203,63 @@ body,
     white-space: nowrap;
   }
 }
+
+
+/* ===== Extended player-card customisation ===== */
+.profile-preview[data-name-style="sans"] .profile-preview-name,
+.public-player-card[data-name-style="sans"] .public-player-name-block h2 {
+  font-family:var(--f-body);
+  letter-spacing:-.035em;
+}
+.profile-preview[data-name-style="serif"] .profile-preview-name,
+.public-player-card[data-name-style="serif"] .public-player-name-block h2 {
+  font-family:Georgia,"Times New Roman",serif;
+  letter-spacing:-.025em;
+}
+.profile-preview[data-name-style="mono"] .profile-preview-name,
+.public-player-card[data-name-style="mono"] .public-player-name-block h2 {
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:-.055em;
+}
+.profile-preview[data-name-style="display"] .profile-preview-name,
+.public-player-card[data-name-style="display"] .public-player-name-block h2 {
+  font-family:var(--f-display);
+}
+.profile-preview[data-banner-position="top"] .profile-cover-image,
+.public-player-card[data-banner-position="top"] .public-player-banner img {
+  object-position:center top;
+}
+.profile-preview[data-banner-position="center"] .profile-cover-image,
+.public-player-card[data-banner-position="center"] .public-player-banner img {
+  object-position:center center;
+}
+.profile-preview[data-banner-position="bottom"] .profile-cover-image,
+.public-player-card[data-banner-position="bottom"] .public-player-banner img {
+  object-position:center bottom;
+}
+.profile-preview[data-card-layout="compact"] .profile-cover { height:118px; }
+.public-player-card[data-card-layout="compact"] .public-player-banner { height:112px; }
+.profile-preview[data-card-layout="compact"] .profile-preview-identity { margin-top:-30px; gap:10px; }
+.profile-preview[data-card-layout="compact"] .profile-preview-bio { min-height:34px; padding:9px 13px 12px; }
+.profile-preview[data-card-layout="compact"] .profile-points-card { gap:8px; padding:12px; }
+.public-player-card[data-card-layout="compact"] .public-player-content { padding-bottom:14px; }
+.public-player-card[data-card-layout="compact"] .public-player-identity { gap:11px; }
+.public-player-card[data-card-layout="compact"] .public-player-bio { margin-top:10px; }
+.public-player-card[data-card-layout="compact"] .public-player-stats { gap:7px; margin-top:12px; }
+.public-player-card[data-card-layout="compact"] .public-player-stat { padding:10px 11px; }
+.profile-preview[data-card-layout="spacious"] .profile-cover { height:220px; }
+.public-player-card[data-card-layout="spacious"] .public-player-banner { height:250px; }
+.profile-preview[data-card-layout="spacious"] .profile-preview-identity { gap:18px; padding-inline:22px; }
+.profile-preview[data-card-layout="spacious"] .profile-preview-bio { padding:18px 22px 24px; }
+.profile-preview[data-card-layout="spacious"] .profile-points-card { padding:20px; }
+.public-player-card[data-card-layout="spacious"] .public-player-content { padding-bottom:32px; }
+.public-player-card[data-card-layout="spacious"] .public-player-identity { gap:22px; }
+.public-player-card[data-card-layout="spacious"] .public-player-bio { margin-top:24px; }
+.public-player-card[data-card-layout="spacious"] .public-player-stats { gap:15px; margin-top:26px; }
+.public-player-card[data-card-layout="spacious"] .public-player-stat { padding:18px 20px; }
+@media (max-width:520px) {
+  .profile-preview[data-card-layout="spacious"] .profile-cover { height:175px; }
+  .public-player-card[data-card-layout="spacious"] .public-player-banner { height:185px; }
+  .profile-preview[data-card-layout="spacious"] .profile-preview-identity { padding-inline:13px; }
+  .public-player-card[data-card-layout="spacious"] .public-player-stats { gap:6px; }
+}
